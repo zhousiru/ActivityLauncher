@@ -53,6 +53,7 @@ class TvBrowserActivity : AppCompatActivity() {
         setContentView(binding.root)
         packageName = savedInstanceState?.getString("package")
         restoreActivity = savedInstanceState?.getString("activity")
+        binding.developerOptions.setOnClickListener { showDeveloperOptions() }
         binding.packages.adapter = packages
         binding.activities.adapter = activities
         binding.activities.emptyView = binding.empty

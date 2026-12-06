@@ -2,10 +2,14 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="#101720"
     android:paddingLeft="28dp" android:paddingRight="28dp" android:paddingTop="14dp" android:paddingBottom="16dp">
-    <EditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="48dp"
-        android:hint="@string/tv_search" android:imeOptions="actionSearch" android:inputType="text"
-        android:singleLine="true" android:nextFocusDown="@id/packages"
-        android:textColor="#FFFFFF" android:textColorHint="#BECCDA" android:backgroundTint="#8FB8EA"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <EditText android:id="@+id/search" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+            android:hint="@string/tv_search" android:imeOptions="actionSearch" android:inputType="text"
+            android:singleLine="true" android:nextFocusDown="@id/packages" android:nextFocusRight="@id/developerOptions"
+            android:textColor="#FFFFFF" android:textColorHint="#BECCDA" android:backgroundTint="#8FB8EA"/>
+        <Button android:id="@+id/developerOptions" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/tv_developer_options" android:nextFocusLeft="@id/search" android:nextFocusDown="@id/activities" />
+    </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:orientation="horizontal" android:baselineAligned="false">
         <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"

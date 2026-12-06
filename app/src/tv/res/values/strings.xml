@@ -1,5 +1,8 @@
 <resources>
     <string name="tv_app_name" translatable="false">Activity Launcher TV</string>
+    <string name="tv_developer_options">Developer options</string>
+    <string name="tv_developer_options_missing">No enabled system app offers a developer options screen to Activity Launcher.</string>
+    <string name="tv_developer_options_unavailable">This firmware would not open %1$s.</string>
     <string name="tv_empty">No matching activities</string>
     <string name="tv_search">Search apps and activities</string>
 </resources>

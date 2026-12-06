@@ -83,3 +83,13 @@ key("KEYCODE_DPAD_UP")
 wait_for(focused("search"))
 adb("shell", "input", "text", "TvBrowserActivity")
 wait_for(lambda t: any("TvBrowserActivity" in node.get("text", "") for node in t.iter() if node.get("resource-id", "").endswith("/subtitle")))
+
+# Open the developer-options handler returned by this system image.
+shortcut = element(screen(), "developerOptions")
+left, top, right, bottom = map(int, re.findall(r"\d+", shortcut.get("bounds")))
+adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+wait_for(lambda t: any(n.get("text", "").startswith("com.android.settings/") for n in t.iter()))
+entry = next(n for n in screen().iter() if n.get("text", "").startswith("com.android.settings/"))
+left, top, right, bottom = map(int, re.findall(r"\d+", entry.get("bounds")))
+adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+wait_for(lambda t: any(n.get("package") == "com.android.settings" for n in t.iter()))

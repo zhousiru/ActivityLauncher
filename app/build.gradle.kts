@@ -46,6 +46,8 @@ android {
         create("tv") {
             dimension = "distribution"
             applicationId = "io.github.zhousiru.activitylauncher.tv"
+            versionCode = 20503
+            versionName = "2.5.1-tv.2"
             minSdk = 21
             manifestPlaceholders["permissionNamespace"] = "io.github.zhousiru.activitylauncher.tv"
         }

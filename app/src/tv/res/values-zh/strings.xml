@@ -1,4 +1,7 @@
 <resources>
+    <string name="tv_developer_options">开发者选项</string>
+    <string name="tv_developer_options_missing">此固件没有向 Activity Launcher 提供可打开的开发者选项入口。</string>
+    <string name="tv_developer_options_unavailable">系统未允许打开 %1$s。</string>
     <string name="tv_empty">没有匹配的活动</string>
     <string name="tv_search">搜索应用或活动</string>
 </resources>
