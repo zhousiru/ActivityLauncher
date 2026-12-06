@@ -1,5 +1,6 @@
 """Exercise both panes of the installed release with Android remote key events."""
 import hashlib
+import re
 import subprocess
 import tempfile
 import urllib.request
@@ -29,7 +30,9 @@ def wait_for(check):
         if check(tree):
             return
         time.sleep(0.5)
-    raise AssertionError(ET.tostring(tree, encoding="unicode"))
+    print(adb("logcat", "-d", "-b", "crash")[-6000:], flush=True)
+    raise AssertionError([(n.get("resource-id"), n.get("text"), n.get("focused"))
+                          for n in tree.iter("node") if n.get("focusable") == "true"])
 
 
 def element(tree, name):
@@ -50,13 +53,15 @@ with tempfile.TemporaryDirectory() as temp:
     assert hashlib.sha256(original.read_bytes()).hexdigest() == "0964fec2e97de3b36fd7d0fe08918e6b8c5d90e571ee6aa141e6a12da1b2e819"
     adb("install", "-r", str(original))
 adb("install", "-r", "ActivityLauncher-TV.apk")
-adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
-adb("shell", "settings", "put", "system", "user_rotation", "1")
+adb("shell", "wm", "size", "1280x720")
+adb("shell", "wm", "density", "160")
 adb("shell", "am", "start", "-W", "-n", APP + "/de.szalkowski.activitylauncher.tv.TvBrowserActivity")
 wait_for(lambda t: t.find(".//node[@resource-id='android:id/button1']") is not None)
-# Choose the positive disclaimer button and switch to D-pad mode.
-key("KEYCODE_DPAD_RIGHT")
-key("KEYCODE_DPAD_CENTER")
+# Dismiss the upstream disclaimer by its actual positive button. Its position and
+# initial focus vary by screen size; the D-pad assertions below target our UI.
+button = screen().find(".//node[@resource-id='android:id/button1']")
+left, top, right, bottom = map(int, re.findall(r"\d+", button.get("bounds")))
+adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 wait_for(lambda t: element(t, "activities") is not None)
 key("KEYCODE_DPAD_DOWN")
 wait_for(focused("packages"))
