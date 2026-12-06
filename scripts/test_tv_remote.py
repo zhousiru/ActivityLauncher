@@ -91,5 +91,16 @@ adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 wait_for(lambda t: any(n.get("text", "").startswith("com.android.settings/") for n in t.iter()))
 entry = next(n for n in screen().iter() if n.get("text", "").startswith("com.android.settings/"))
 left, top, right, bottom = map(int, re.findall(r"\d+", entry.get("bounds")))
+adb("logcat", "-c")
 adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-wait_for(lambda t: any(n.get("package") == "com.android.settings" for n in t.iter()))
+# On a clean image Settings can immediately finish its own developer screen.
+# Verify Android dispatched the selected action to the actual Settings component.
+expected = entry.get("text")
+for _ in range(12):
+    launches = adb("logcat", "-d", "-s", "ActivityTaskManager:I")
+    if any("START u" in line and "APPLICATION_DEVELOPMENT_SETTINGS" in line
+           and f"cmp={expected}" in line for line in launches.splitlines()):
+        break
+    time.sleep(0.5)
+else:
+    raise AssertionError(launches[-4000:])
