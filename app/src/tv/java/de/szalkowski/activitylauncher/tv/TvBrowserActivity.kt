@@ -12,6 +12,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.BaseAdapter
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
@@ -55,14 +56,28 @@ class TvBrowserActivity : AppCompatActivity() {
         binding.packages.adapter = packages
         binding.activities.adapter = activities
         binding.activities.emptyView = binding.empty
-
-        binding.packages.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                showPackage(position)
+        val backToPackages =
+            object : OnBackPressedCallback(false) {
+                override fun handleOnBackPressed() {
+                    binding.packages.requestFocus()
+                }
             }
+        onBackPressedDispatcher.addCallback(this, backToPackages)
+        binding.activities.setOnFocusChangeListener { _, focused -> backToPackages.isEnabled = focused }
 
-            override fun onNothingSelected(parent: AdapterView<*>) = Unit
-        }
+        binding.packages.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>,
+                    view: View?,
+                    position: Int,
+                    id: Long,
+                ) {
+                    showPackage(position)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>) = Unit
+            }
         binding.packages.setOnItemClickListener { _, _, position, _ ->
             showPackage(position)
             binding.activities.requestFocus()
@@ -127,11 +142,12 @@ class TvBrowserActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val destination = when {
-            event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && binding.packages.hasFocus() && activities.count > 0 -> binding.activities
-            event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && binding.activities.hasFocus() -> binding.packages
-            else -> return super.dispatchKeyEvent(event)
-        }
+        val destination =
+            when {
+                event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && binding.packages.hasFocus() && activities.count > 0 -> binding.activities
+                event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT && binding.activities.hasFocus() -> binding.packages
+                else -> return super.dispatchKeyEvent(event)
+            }
         if (event.action == KeyEvent.ACTION_DOWN) destination.requestFocus()
         return true
     }
@@ -158,10 +174,16 @@ private class TvRows<T>(val title: (T) -> String, val subtitle: (T) -> String) :
     }
 
     override fun getCount() = items.size
+
     override fun getItem(position: Int) = items[position]
+
     override fun getItemId(position: Int) = position.toLong()
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+    override fun getView(
+        position: Int,
+        convertView: View?,
+        parent: ViewGroup,
+    ): View {
         val row = convertView?.let(TvRowBinding::bind) ?: TvRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         val item = getItem(position)
         row.title.text = title(item)
