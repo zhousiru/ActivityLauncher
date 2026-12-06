@@ -72,7 +72,7 @@ android {
             resValue("string", "app_id", appId)
         }
     }
-    sourceSets.getByName("tv").java.srcDir("src/oss/java")
+    sourceSets.getByName("tv").kotlin.directories += "src/oss/java"
     signingConfigs {
         create("release") {
             val keystorePath = providers.environmentVariable("KEYSTORE").orNull
