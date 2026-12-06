@@ -63,7 +63,11 @@ button = screen().find(".//node[@resource-id='android:id/button1']")
 left, top, right, bottom = map(int, re.findall(r"\d+", button.get("bounds")))
 adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 wait_for(lambda t: element(t, "activities") is not None)
+# The first D-pad event after a tap exits touch mode. Android may give
+# focus to the search box before moving it down into the package list.
 key("KEYCODE_DPAD_DOWN")
+if focused("search")(screen()):
+    key("KEYCODE_DPAD_DOWN")
 wait_for(focused("packages"))
 key("KEYCODE_DPAD_RIGHT")
 wait_for(focused("activities"))
