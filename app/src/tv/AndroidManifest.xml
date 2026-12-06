@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <permission android:name="${permissionNamespace}.permission.CREATE_SHORTCUT" android:protectionLevel="signature" />
+    <permission android:name="${permissionNamespace}.permission.LAUNCH_ACTIVITY" android:protectionLevel="signature" />
+    <uses-permission android:name="${permissionNamespace}.permission.CREATE_SHORTCUT" />
+    <uses-permission android:name="${permissionNamespace}.permission.LAUNCH_ACTIVITY" />
+
+    <application android:label="@string/tv_app_name" tools:replace="android:label">
+        <!-- Keep the upstream deep link and shortcut targets, with one launcher icon. -->
+        <activity android:name=".entrypoint.MainActivity" android:exported="true"
+            android:theme="@style/Theme.ActivityLauncher.NoActionBar" tools:node="replace">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="activitylauncher.net" android:pathPrefix="/activity/" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".tv.TvBrowserActivity" android:exported="true"
+            android:theme="@style/Theme.ActivityLauncher.NoActionBar"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

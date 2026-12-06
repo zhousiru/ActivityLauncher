@@ -1,0 +1,4 @@
+<resources>
+    <string name="tv_empty">没有匹配的活动</string>
+    <string name="tv_search">搜索应用或活动</string>
+</resources>

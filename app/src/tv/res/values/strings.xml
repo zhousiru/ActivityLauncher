@@ -1,0 +1,5 @@
+<resources>
+    <string name="tv_app_name" translatable="false">Activity Launcher TV</string>
+    <string name="tv_empty">No matching activities</string>
+    <string name="tv_search">Search apps and activities</string>
+</resources>

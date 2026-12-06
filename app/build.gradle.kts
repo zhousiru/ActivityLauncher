@@ -43,6 +43,12 @@ android {
                     "APPID",
                 ).orElse(providers.gradleProperty("APPID")).getOrElse("de.szalkowski.activitylauncher.oss")
         }
+        create("tv") {
+            dimension = "distribution"
+            applicationId = "io.github.zhousiru.activitylauncher.tv"
+            minSdk = 21
+            manifestPlaceholders["permissionNamespace"] = "io.github.zhousiru.activitylauncher.tv"
+        }
         create("playStore") {
             dimension = "distribution"
             minSdk = 24
@@ -66,6 +72,7 @@ android {
             resValue("string", "app_id", appId)
         }
     }
+    sourceSets.getByName("tv").java.srcDir("src/oss/java")
     signingConfigs {
         create("release") {
             val keystorePath = providers.environmentVariable("KEYSTORE").orNull
@@ -136,6 +143,10 @@ abstract class GenerateAdiRegistrationTask : DefaultTask() {
 
 androidComponents {
     beforeVariants(selector().withFlavor("distribution", "oss").withFlavor("ads", "ads")) {
+        it.enable = false
+    }
+
+    beforeVariants(selector().withFlavor("distribution", "tv").withFlavor("ads", "ads")) {
         it.enable = false
     }
 
